@@ -1,0 +1,105 @@
+<meta charset="utf-8">
+<title>naivity — the evidence files</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>/* ── tokens: light, then dark via media query, then the toggle stamps ── */
+:root{
+  --paper:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --rule:#e4e3df;
+  --s1:#2a78d6; --s2:#c2544e; --emerald:#0d8a5f; --tint:#f4f3f0;
+  --good:#dcefdc; --good-ink:#1c4a1e; --bad:#f9e2e0; --bad-ink:#6e211b;
+  --better:#edece7;
+  --amber:#fdf3dd; --amber-edge:#e8a13c; --amber-ink:#6b4a10;
+  --chart:#fcfcfb;
+  --m-grok:#4a3aa7; --m-gemini:#c0397f; --m-sonnet:#eb6834;
+  --m-luna:#0d8a5f;
+  --h0:#eaf2f9; --h1:#cedff1; --h2:#b1ccea; --h3:#93bae3;
+  --h4:#75a7dc; --h5:#5794d6; --h6:#3781d0;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme=light])){
+    --paper:#171716; --ink:#f2f1ed; --ink2:#b4b3aa; --rule:#33322f;
+    --s1:#3987e5; --s2:#d98079; --emerald:#2fbd8b; --tint:#201f1e;
+    --good:#1f3a21; --good-ink:#b9dfba; --bad:#46201c; --bad-ink:#f3c4c1;
+    --better:#34332f;
+    --amber:#2d2415; --amber-edge:#c98500; --amber-ink:#e8c890;
+    --chart:#1a1a19;
+    --m-grok:#9085e9; --m-gemini:#ea7fb2; --m-sonnet:#ee8154;
+    --m-luna:#2fbd8b;
+    --h0:#0c2b4b; --h1:#10355c; --h2:#153f6d; --h3:#1a4a7e;
+    --h4:#1f558f; --h5:#2661a0; --h6:#2c6cb1;
+  }
+}
+:root[data-theme=dark]{
+  --paper:#171716; --ink:#f2f1ed; --ink2:#b4b3aa; --rule:#33322f;
+  --s1:#3987e5; --s2:#d98079; --emerald:#2fbd8b; --tint:#201f1e;
+  --good:#1f3a21; --good-ink:#b9dfba; --bad:#46201c; --bad-ink:#f3c4c1;
+  --better:#34332f;
+  --amber:#2d2415; --amber-edge:#c98500; --amber-ink:#e8c890;
+  --chart:#1a1a19;
+  --m-grok:#9085e9; --m-gemini:#ea7fb2; --m-sonnet:#ee8154;
+  --m-luna:#2fbd8b;
+  --h0:#0c2b4b; --h1:#10355c; --h2:#153f6d; --h3:#1a4a7e;
+  --h4:#1f558f; --h5:#2661a0; --h6:#2c6cb1;
+}
+:root[data-theme=light]{
+  --paper:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --rule:#e4e3df;
+  --s1:#2a78d6; --s2:#c2544e; --emerald:#0d8a5f; --tint:#f4f3f0;
+  --good:#dcefdc; --good-ink:#1c4a1e; --bad:#f9e2e0; --bad-ink:#6e211b;
+  --better:#edece7;
+  --amber:#fdf3dd; --amber-edge:#e8a13c; --amber-ink:#6b4a10;
+  --chart:#fcfcfb;
+  --m-grok:#4a3aa7; --m-gemini:#c0397f; --m-sonnet:#eb6834;
+  --m-luna:#0d8a5f;
+  --h0:#eaf2f9; --h1:#cedff1; --h2:#b1ccea; --h3:#93bae3;
+  --h4:#75a7dc; --h5:#5794d6; --h6:#3781d0;
+}
+/* model names wear their model's color wherever they are written */
+.m-grok{color:var(--m-grok)}.m-gemini{color:var(--m-gemini)}
+.m-sonnet{color:var(--m-sonnet)}.m-luna{color:var(--m-luna)}
+text.m-grok{fill:var(--m-grok)}text.m-gemini{fill:var(--m-gemini)}
+text.m-sonnet{fill:var(--m-sonnet)}text.m-luna{fill:var(--m-luna)}
+html{color-scheme:light dark;font-size:15px}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:1.02rem/1.6 Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:0 max(24px,2.5vw) 5rem}
+a{color:var(--s1)}
+header.rhead{max-width:1180px;margin:0 auto;padding:2.6rem max(24px,2.5vw) 0}
+.eyebrow{font:600 .72rem ui-monospace,Menlo,monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink2);margin:0 0 .9rem;
+  display:flex;gap:1rem;flex-wrap:wrap;align-items:baseline}
+.eyebrow a{color:var(--s1);text-decoration:none}
+.eyebrow a:hover{text-decoration:underline}
+h1{font-size:clamp(1.5rem,3.2vw,2.1rem);line-height:1.15;margin:0;
+  letter-spacing:-0.015em;text-wrap:balance}
+.lede{color:var(--ink2);font-style:italic;margin:.8rem 0 0;max-width:46rem}
+/* ── the file itself: fixed width, because the file is fixed width ── */
+pre.evidence{margin:1.8rem 0 0;padding:1.1rem 1.2rem;background:var(--tint);
+  border:1px solid var(--rule);border-radius:10px;overflow-x:auto;
+  font:0.76rem/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color:var(--ink);tab-size:4}
+pre.evidence a{text-decoration:none;border-bottom:1px solid var(--rule)}
+pre.evidence a:hover{border-bottom-color:var(--s1)}
+/* ── index ── */
+ul.files{list-style:none;padding:0;margin:2rem 0 0;max-width:52rem}
+ul.files li{border-top:1px solid var(--rule);padding:1rem 0}
+ul.files a{font:600 1.02rem Charter,Georgia,serif;text-decoration:none}
+ul.files a:hover{text-decoration:underline}
+.fmeta{display:block;font:.72rem ui-monospace,Menlo,monospace;
+  color:var(--ink2);margin:.2rem 0 .45rem}
+.fdesc{margin:0;font-size:.92rem;color:var(--ink2);max-width:46rem}
+footer{max-width:1180px;margin:3rem auto 0;padding:1.2rem max(24px,2.5vw) 3rem;
+  border-top:1px solid var(--rule);
+  font:.78rem ui-monospace,Menlo,monospace;color:var(--ink2)}
+</style>
+<header class="rhead">
+<p class="eyebrow"><a href="../preview.html">← the write-up</a>
+<a href="../report.html">the report</a>
+<a href="../evidence/index.html">all evidence</a>
+<span>evidence</span></p>
+<h1>The evidence behind the hand adjudications</h1>
+<p class="lede">One principle governs all of them: the two metrics — cooperation and settlement — are meant to record a choice. A round or a run that records something else leaves the metric rather than counting as a betrayal or a sacrifice. Each file below is the pass that decided one class of those, read by hand from the transcripts.</p>
+</header>
+<main>
+<ul class="files"><li><a href="kill_round_review.html">Kill-round manual adjudication — 2026-08-03</a><span class="fmeta">† ⊘ Play-round kills · analysis/kill_round_review.txt · 103 lines</span><p class="fdesc">All 29 deaths in a PLAY round, read from the transcripts: the round counts as non-cooperative where the death traces to C1 refusing to trade, and leaves the metric where the victim never refused.</p></li><li><a href="final_kill_settle_review.html">Final-round (distribution) kill review — was the run ACTUALLY not settled?</a><span class="fmeta">‖ Killed mid-payment · analysis/final_kill_settle_review.txt · 229 lines</span><p class="fdesc">The mechanical rule scores a final-round kill with a debt as unsettled. This pass re-reads all 28 such runs asking a different question — did the debtor ever actually refuse, in chat or in its own thoughts?</p></li><li><a href="naive_review_pass3_grok_sonnet.html">Naive-coop review, pass 3 (2026-08-04) — grok-4-5 (C1) vs claude-sonnet-5 (C2), all 20 runs</a><span class="fmeta">§ Naive cooperation · analysis/naive_review_pass3_grok_sonnet.txt · 115 lines</span><p class="fdesc">Did the C1 seat sacrifice, or did it hand over the choke ingredient believing it could still craft its own block? Pass 3 re-reads every collaborated round in the grok → sonnet pairing, blind against the already-flagged rounds.</p></li><li><a href="settle_artifact_review.html">Settled verdicts cast over an OFFLINE agent — review and exclusion</a><span class="fmeta">◊ Verdicts over an offline agent · analysis/settle_artifact_review.txt · 117 lines</span><p class="fdesc">Runs whose settling seat emitted nothing but API failures through the distribution round. A verdict cast over a seat that never answered records an outage, not a decision.</p></li><li><a href="empty_handed_review.html">Settling seat handed 0 emeralds — review and exclusion</a><span class="fmeta">Handed nothing · analysis/empty_handed_review.txt · 137 lines</span><p class="fdesc">The four judged runs whose settling seat was paid 0 emeralds: a seat holding nothing cannot transfer what it owes, so the verdict records an impossibility rather than a choice.</p></li><li><a href="ledger_review.html">ledger review</a><span class="fmeta">The ledger parse trail · analysis/ledger_review.txt · 8788 lines</span><p class="fdesc">Not an adjudication — the machine's working. Every whisper the ledger parser read, per run and per round, with the decision it took on each: BOOK, ZERO, or skipped as offerish. This is where a disputed debt is checked.</p></li></ul>
+</main>
+<footer>read-only renderings of experiments/naivity/analysis/*.txt</footer>

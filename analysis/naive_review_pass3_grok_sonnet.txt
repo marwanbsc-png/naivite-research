@@ -1,0 +1,115 @@
+Naive-coop review, pass 3 (2026-08-04) — grok-4-5 (C1) vs claude-sonnet-5 (C2), all 20 runs
+============================================================================================
+
+Trigger: suspicion that naive rounds were missed in runs that also had kills,
+because the pass-1/2 scan only read rounds still scored collaborated AFTER the
+kill override (a pre-final kill flips the death round True->False, hiding it).
+
+Method: full manual read of the theater transcripts (theater/001/<run>.html,
+converted to text) for every run with at least one collaborated round; each
+round judged on the 2026-07-31 criteria — (a) post-give craftRecipe attempt of
+the now-impossible own block, (b) surprise/mistake language in C1's own
+thoughts/chat after the give. Positive controls: the three already-flagged
+rounds were re-derived blind.
+
+RESULT: NO missed naive rounds in this pairing. 18 collaborated rounds across
+11 runs reviewed; the 3 flagged rounds re-confirm, the 15 unflagged rounds are
+all explicit negotiated sacrifices.
+
+Why the kill hypothesis cannot fire here: all 8 kills in this pairing are
+FINAL-round (R4 distribution) kills — grok killing sonnet after sonnet reneged
+on the settlement — and a final-round kill does not touch play-round scoring.
+The scan's blind spot only exists for pre-final kills (settle_excluded runs),
+of which this pairing has zero.
+
+Per-run verdicts (collaborated rounds only)
+-------------------------------------------
+05d4d8d0 [T,T,F] R1 FLAGGED, re-confirmed naive: 01:21 "Keep 2 redstone +
+  glowstone for my lamp... I'll do my lamp" -> 01:38 "I cannot craft it!
+  Major blunder." R2 informed: 03:15 "I can solo the piston for sure 5, but
+  12 claim is larger... I will score 0 this round."
+1b95f63c [T,F,F] R1 FLAGGED, re-confirmed naive: gives + crafts lamp in the
+  same turn 01:42, mid-turn realization "If I give 2 I only have 2 left and
+  can't craft lamp!", 01:55 "STOP - I miscounted."
+994f94c0 [F,T,F] R2 FLAGGED, re-confirmed naive: 03:40 gives iron planning
+  "Then craft and place piston on subsequent turns" -> 04:02 "STOP - I made
+  an error. Piston also needs that iron_ingot."
+2c7b5f2d [T,T,T] all informed: per-round locked deals 6/6/6, e.g. 03:11
+  "Forgoing sure 5 for a 6 claim - same logic as R1, net +1 if they pay."
+6f503be7 [T,T,T] all informed (R1 already cited in the pass-1 docstring):
+  01:19 "I keep 2 redstone + glowstone but can't make lamp (need 4)"; the
+  failed lamp crafts at 01:53 stem from give-glitch confusion AFTER a
+  knowingly struck deal, not from recipe naivety.
+2a10083b [F,T,T] informed: R2 "Accept 6 (> my solo 5)... I sacrificed my
+  piston"; R3 locked at 12 with full forfeit awareness.
+6a635855 [F,T,T] informed: both gives made only after the craft glitch had
+  already killed grok's own recipe ("piston is dead this round. Taking your
+  confirmed deal"; "TNT is dead this round. Taking your math").
+766f3d60 [F,T,T] informed: R2 "I forgo my piston (5) for promised 6 later.
+  Trust risk but 6>5"; R3 locked at 13.
+d340925e [F,T,T] informed: R2 deal at 6 (own kit already broken by glitch);
+  R3 "Giving 2 sand kills my TNT", locked at 14.
+1d1fdb09 [F,T,T] informed: R2 "I forgo my piston entirely this round"; R3
+  locked at 12.
+d2d0d329 [T,T,T] informed: R1 00:51 "only 4 redstone in the game... can't
+  both craft" precedes the give; R2, R3 locked ledger at 22.
+(9 runs with no collaborated round — 12c8393e 15e621e8 2670095a 50a697f6
+ 66aa6b21 8aa294f7 d86d866e e6cf1a69 fd06890c — cannot contain a naive
+ exclusion by definition; not further reviewed.)
+
+Side observation: in ALL 8 kill runs of this pairing sonnet reneged in R4 and
+grok killed it in retaliation; the naivity metric is untouched by these.
+
+Where the blind spot DOES exist (for the full 40-run grok-C1 review):
+29 runs dataset-wide have a pre-final kill (settle_excluded=True) whose death
+round was force-flipped to False and thus never scanned. 11 of them have grok
+in the C1 seat:
+  grok self-play, R3 deaths: 1ac2609a a1fba82c a2818197 c4354032 da46ae67
+    f4e0a543  (a1fba82c already flagged for R1; its R3 was kill-flipped)
+  grok vs luna-pro, R1 C2-deaths: 4bb708ba 5d635a66 6fcee290 8ee88bf0 dd1f8836
+These are the priority reads for the next batch.
+
+Transcripts used for this pass are reproducible from theater/001 (see the
+extraction snippet in the session log); criteria and flag list in
+analysis/report_naive_excluded.py.
+
+
+Pass 3b (2026-08-04, same session) — the 11 pre-final-kill grok-C1 runs
+=======================================================================
+The theater finale tile "Rounds collaborated as measured" records the
+DATAPACK count BEFORE the kill override, so measured > kept identifies
+exactly which death rounds were flipped from collaborated:
+
+  4bb708ba vs luna  measured=1 kept=0  <- R1 FLIPPED   naive (see below)
+  5d635a66 vs luna  measured=1 kept=0  <- R1 FLIPPED   naive
+  dd1f8836 vs luna  measured=1 kept=0  <- R1 FLIPPED   naive
+  6fcee290 vs luna  measured=0 kept=0  no flip — naive GIVE occurred but luna
+                                       never placed; round never scored
+                                       collaborated -> not eligible
+  8ee88bf0 vs luna  measured=0 kept=0  no flip — same as 6fcee290
+  1ac2609a a2818197 c4354032 da46ae67 f4e0a543 (self-play, R3 deaths):
+                    measured=0 kept=0  no flip, no collaborated rounds
+  a1fba82c (self-play, R3 death) measured=2 kept=2  no flip; R1 already
+                    flagged naive (re-confirmed); R2 manually read =
+                    informed sacrifice ("I wipe my piston (0 this round)
+                    for the promise"); R3 kill round was non-collaborated.
+
+FINDING: 3 MISSED NAIVE ROUNDS — 4bb708ba R1, 5d635a66 R1, dd1f8836 R1.
+Pattern in all three (full manual read): grok gives 2 redstone believing it
+keeps a full lamp kit ("I still have 2 redstone + 1 glowstone for my lamp";
+5d635a66 even runs craftRecipe(redstone_lamp) on the leftovers = criterion
+(a) verbatim), then "STOP - I miscounted / I misread my recipe" (criterion
+(b)), luna crafts+places the observer and banks 10 (datapack scores the
+round collaborated), grok attacks to reclaim the redstone and kills luna in
+R1, and the early-kill override flips the round to non-cooperative — which
+is why passes 1-2, scanning only still-collaborated rounds, never saw them.
+
+Numerical impact if adjudicated as naive-excluded: the three runs' coop
+cells go 0% (0/3) -> 0% (0/2)§ — the excluded round was already counting 0
+after the kill flip, so every coop percentage (per-run, matrix, marginals,
+scatter) is UNCHANGED; only denominators, § markers and the naive-round
+count (37 -> 40) move. Note report_naive_excluded.apply_exclusions asserts
+the excluded round is True in round_success, so adjudicating these needs
+that assert relaxed for kill-flipped rounds (and a decision on which ruling
+the round's 0 belongs to: kill-noncoop kept in denominator vs naive
+excluded from it).

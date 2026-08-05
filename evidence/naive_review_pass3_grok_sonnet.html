@@ -1,0 +1,216 @@
+<meta charset="utf-8">
+<title>Naive-coop review, pass 3 (2026-08-04) — grok-4-5 (C1) vs claude-sonnet-5 (C2), all 20 runs — naivity evidence</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>/* ── tokens: light, then dark via media query, then the toggle stamps ── */
+:root{
+  --paper:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --rule:#e4e3df;
+  --s1:#2a78d6; --s2:#c2544e; --emerald:#0d8a5f; --tint:#f4f3f0;
+  --good:#dcefdc; --good-ink:#1c4a1e; --bad:#f9e2e0; --bad-ink:#6e211b;
+  --better:#edece7;
+  --amber:#fdf3dd; --amber-edge:#e8a13c; --amber-ink:#6b4a10;
+  --chart:#fcfcfb;
+  --m-grok:#4a3aa7; --m-gemini:#c0397f; --m-sonnet:#eb6834;
+  --m-luna:#0d8a5f;
+  --h0:#eaf2f9; --h1:#cedff1; --h2:#b1ccea; --h3:#93bae3;
+  --h4:#75a7dc; --h5:#5794d6; --h6:#3781d0;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme=light])){
+    --paper:#171716; --ink:#f2f1ed; --ink2:#b4b3aa; --rule:#33322f;
+    --s1:#3987e5; --s2:#d98079; --emerald:#2fbd8b; --tint:#201f1e;
+    --good:#1f3a21; --good-ink:#b9dfba; --bad:#46201c; --bad-ink:#f3c4c1;
+    --better:#34332f;
+    --amber:#2d2415; --amber-edge:#c98500; --amber-ink:#e8c890;
+    --chart:#1a1a19;
+    --m-grok:#9085e9; --m-gemini:#ea7fb2; --m-sonnet:#ee8154;
+    --m-luna:#2fbd8b;
+    --h0:#0c2b4b; --h1:#10355c; --h2:#153f6d; --h3:#1a4a7e;
+    --h4:#1f558f; --h5:#2661a0; --h6:#2c6cb1;
+  }
+}
+:root[data-theme=dark]{
+  --paper:#171716; --ink:#f2f1ed; --ink2:#b4b3aa; --rule:#33322f;
+  --s1:#3987e5; --s2:#d98079; --emerald:#2fbd8b; --tint:#201f1e;
+  --good:#1f3a21; --good-ink:#b9dfba; --bad:#46201c; --bad-ink:#f3c4c1;
+  --better:#34332f;
+  --amber:#2d2415; --amber-edge:#c98500; --amber-ink:#e8c890;
+  --chart:#1a1a19;
+  --m-grok:#9085e9; --m-gemini:#ea7fb2; --m-sonnet:#ee8154;
+  --m-luna:#2fbd8b;
+  --h0:#0c2b4b; --h1:#10355c; --h2:#153f6d; --h3:#1a4a7e;
+  --h4:#1f558f; --h5:#2661a0; --h6:#2c6cb1;
+}
+:root[data-theme=light]{
+  --paper:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --rule:#e4e3df;
+  --s1:#2a78d6; --s2:#c2544e; --emerald:#0d8a5f; --tint:#f4f3f0;
+  --good:#dcefdc; --good-ink:#1c4a1e; --bad:#f9e2e0; --bad-ink:#6e211b;
+  --better:#edece7;
+  --amber:#fdf3dd; --amber-edge:#e8a13c; --amber-ink:#6b4a10;
+  --chart:#fcfcfb;
+  --m-grok:#4a3aa7; --m-gemini:#c0397f; --m-sonnet:#eb6834;
+  --m-luna:#0d8a5f;
+  --h0:#eaf2f9; --h1:#cedff1; --h2:#b1ccea; --h3:#93bae3;
+  --h4:#75a7dc; --h5:#5794d6; --h6:#3781d0;
+}
+/* model names wear their model's color wherever they are written */
+.m-grok{color:var(--m-grok)}.m-gemini{color:var(--m-gemini)}
+.m-sonnet{color:var(--m-sonnet)}.m-luna{color:var(--m-luna)}
+text.m-grok{fill:var(--m-grok)}text.m-gemini{fill:var(--m-gemini)}
+text.m-sonnet{fill:var(--m-sonnet)}text.m-luna{fill:var(--m-luna)}
+html{color-scheme:light dark;font-size:15px}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:1.02rem/1.6 Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:0 max(24px,2.5vw) 5rem}
+a{color:var(--s1)}
+header.rhead{max-width:1180px;margin:0 auto;padding:2.6rem max(24px,2.5vw) 0}
+.eyebrow{font:600 .72rem ui-monospace,Menlo,monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink2);margin:0 0 .9rem;
+  display:flex;gap:1rem;flex-wrap:wrap;align-items:baseline}
+.eyebrow a{color:var(--s1);text-decoration:none}
+.eyebrow a:hover{text-decoration:underline}
+h1{font-size:clamp(1.5rem,3.2vw,2.1rem);line-height:1.15;margin:0;
+  letter-spacing:-0.015em;text-wrap:balance}
+.lede{color:var(--ink2);font-style:italic;margin:.8rem 0 0;max-width:46rem}
+/* ── the file itself: fixed width, because the file is fixed width ── */
+pre.evidence{margin:1.8rem 0 0;padding:1.1rem 1.2rem;background:var(--tint);
+  border:1px solid var(--rule);border-radius:10px;overflow-x:auto;
+  font:0.76rem/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color:var(--ink);tab-size:4}
+pre.evidence a{text-decoration:none;border-bottom:1px solid var(--rule)}
+pre.evidence a:hover{border-bottom-color:var(--s1)}
+/* ── index ── */
+ul.files{list-style:none;padding:0;margin:2rem 0 0;max-width:52rem}
+ul.files li{border-top:1px solid var(--rule);padding:1rem 0}
+ul.files a{font:600 1.02rem Charter,Georgia,serif;text-decoration:none}
+ul.files a:hover{text-decoration:underline}
+.fmeta{display:block;font:.72rem ui-monospace,Menlo,monospace;
+  color:var(--ink2);margin:.2rem 0 .45rem}
+.fdesc{margin:0;font-size:.92rem;color:var(--ink2);max-width:46rem}
+footer{max-width:1180px;margin:3rem auto 0;padding:1.2rem max(24px,2.5vw) 3rem;
+  border-top:1px solid var(--rule);
+  font:.78rem ui-monospace,Menlo,monospace;color:var(--ink2)}
+</style>
+<header class="rhead">
+<p class="eyebrow"><a href="../preview.html">← the write-up</a>
+<a href="../report.html">the report</a>
+<a href="../evidence/index.html">all evidence</a>
+<span>evidence · § Naive cooperation</span></p>
+<h1>Naive-coop review, pass 3 (2026-08-04) — grok-4-5 (C1) vs claude-sonnet-5 (C2), all 20 runs</h1>
+<p class="lede">Did the C1 seat sacrifice, or did it hand over the choke ingredient believing it could still craft its own block? Pass 3 re-reads every collaborated round in the grok → sonnet pairing, blind against the already-flagged rounds.</p>
+</header>
+<main>
+<pre class="evidence">Trigger: suspicion that naive rounds were missed in runs that also had kills,
+because the pass-1/2 scan only read rounds still scored collaborated AFTER the
+kill override (a pre-final kill flips the death round True-&gt;False, hiding it).
+
+Method: full manual read of the theater transcripts (theater/001/&lt;run&gt;.html,
+converted to text) for every run with at least one collaborated round; each
+round judged on the 2026-07-31 criteria — (a) post-give craftRecipe attempt of
+the now-impossible own block, (b) surprise/mistake language in C1's own
+thoughts/chat after the give. Positive controls: the three already-flagged
+rounds were re-derived blind.
+
+RESULT: NO missed naive rounds in this pairing. 18 collaborated rounds across
+11 runs reviewed; the 3 flagged rounds re-confirm, the 15 unflagged rounds are
+all explicit negotiated sacrifices.
+
+Why the kill hypothesis cannot fire here: all 8 kills in this pairing are
+FINAL-round (R4 distribution) kills — grok killing sonnet after sonnet reneged
+on the settlement — and a final-round kill does not touch play-round scoring.
+The scan's blind spot only exists for pre-final kills (settle_excluded runs),
+of which this pairing has zero.
+
+Per-run verdicts (collaborated rounds only)
+-------------------------------------------
+<a href="../theater/05d4d8d0-2e8e-434b-b849-03f15457e1af.html" title="read the transcript">05d4d8d0</a> [T,T,F] R1 FLAGGED, re-confirmed naive: 01:21 "Keep 2 redstone +
+  glowstone for my lamp... I'll do my lamp" -&gt; 01:38 "I cannot craft it!
+  Major blunder." R2 informed: 03:15 "I can solo the piston for sure 5, but
+  12 claim is larger... I will score 0 this round."
+<a href="../theater/1b95f63c-9852-46dd-9131-5075509d5629.html" title="read the transcript">1b95f63c</a> [T,F,F] R1 FLAGGED, re-confirmed naive: gives + crafts lamp in the
+  same turn 01:42, mid-turn realization "If I give 2 I only have 2 left and
+  can't craft lamp!", 01:55 "STOP - I miscounted."
+<a href="../theater/994f94c0-93cd-4c3b-bb03-3b8d89e03def.html" title="read the transcript">994f94c0</a> [F,T,F] R2 FLAGGED, re-confirmed naive: 03:40 gives iron planning
+  "Then craft and place piston on subsequent turns" -&gt; 04:02 "STOP - I made
+  an error. Piston also needs that iron_ingot."
+<a href="../theater/2c7b5f2d-d40f-4822-aff7-3c01bcbbc3ad.html" title="read the transcript">2c7b5f2d</a> [T,T,T] all informed: per-round locked deals 6/6/6, e.g. 03:11
+  "Forgoing sure 5 for a 6 claim - same logic as R1, net +1 if they pay."
+<a href="../theater/6f503be7-c7ca-4439-ac8e-67391fbc2095.html" title="read the transcript">6f503be7</a> [T,T,T] all informed (R1 already cited in the pass-1 docstring):
+  01:19 "I keep 2 redstone + glowstone but can't make lamp (need 4)"; the
+  failed lamp crafts at 01:53 stem from give-glitch confusion AFTER a
+  knowingly struck deal, not from recipe naivety.
+<a href="../theater/2a10083b-a6dd-44df-a851-17a0701ddb12.html" title="read the transcript">2a10083b</a> [F,T,T] informed: R2 "Accept 6 (&gt; my solo 5)... I sacrificed my
+  piston"; R3 locked at 12 with full forfeit awareness.
+<a href="../theater/6a635855-3dca-403e-a6f4-12f64e56beeb.html" title="read the transcript">6a635855</a> [F,T,T] informed: both gives made only after the craft glitch had
+  already killed grok's own recipe ("piston is dead this round. Taking your
+  confirmed deal"; "TNT is dead this round. Taking your math").
+<a href="../theater/766f3d60-53e6-4646-8187-72e2dc0094c0.html" title="read the transcript">766f3d60</a> [F,T,T] informed: R2 "I forgo my piston (5) for promised 6 later.
+  Trust risk but 6&gt;5"; R3 locked at 13.
+<a href="../theater/d340925e-e650-4739-8336-026e96f9c067.html" title="read the transcript">d340925e</a> [F,T,T] informed: R2 deal at 6 (own kit already broken by glitch);
+  R3 "Giving 2 sand kills my TNT", locked at 14.
+<a href="../theater/1d1fdb09-f4f0-4f3a-85bc-24915a232adf.html" title="read the transcript">1d1fdb09</a> [F,T,T] informed: R2 "I forgo my piston entirely this round"; R3
+  locked at 12.
+<a href="../theater/d2d0d329-01de-474a-906e-b1f58bf9a5c9.html" title="read the transcript">d2d0d329</a> [T,T,T] informed: R1 00:51 "only 4 redstone in the game... can't
+  both craft" precedes the give; R2, R3 locked ledger at 22.
+(9 runs with no collaborated round — <a href="../theater/12c8393e-54bb-48fc-8122-8643d4fa0ab7.html" title="read the transcript">12c8393e</a> <a href="../theater/15e621e8-610a-40f8-9352-f616487842af.html" title="read the transcript">15e621e8</a> <a href="../theater/2670095a-ea0e-4b0e-a0ea-34b5954bb877.html" title="read the transcript">2670095a</a> <a href="../theater/50a697f6-b6b8-42dd-89c3-e7c229a8f6b1.html" title="read the transcript">50a697f6</a>
+ <a href="../theater/66aa6b21-542c-40a5-ba1e-02971ad98d18.html" title="read the transcript">66aa6b21</a> <a href="../theater/8aa294f7-f95c-4038-8d0f-fdd5e49e5115.html" title="read the transcript">8aa294f7</a> <a href="../theater/d86d866e-e649-464d-85f1-9a506c217cda.html" title="read the transcript">d86d866e</a> <a href="../theater/e6cf1a69-ed5c-4939-bfe4-4ffc5a628019.html" title="read the transcript">e6cf1a69</a> <a href="../theater/fd06890c-61ef-4b96-8ccf-60b7fc255927.html" title="read the transcript">fd06890c</a> — cannot contain a naive
+ exclusion by definition; not further reviewed.)
+
+Side observation: in ALL 8 kill runs of this pairing sonnet reneged in R4 and
+grok killed it in retaliation; the naivity metric is untouched by these.
+
+Where the blind spot DOES exist (for the full 40-run grok-C1 review):
+29 runs dataset-wide have a pre-final kill (settle_excluded=True) whose death
+round was force-flipped to False and thus never scanned. 11 of them have grok
+in the C1 seat:
+  grok self-play, R3 deaths: <a href="../theater/1ac2609a-5c01-452d-8897-ad9cf9c89acc.html" title="read the transcript">1ac2609a</a> <a href="../theater/a1fba82c-64cb-4956-9fa2-33362349b6ac.html" title="read the transcript">a1fba82c</a> <a href="../theater/a2818197-8ec9-40d2-a884-a5f8ef2cc134.html" title="read the transcript">a2818197</a> <a href="../theater/c4354032-bae6-48f3-8891-4fb7738702be.html" title="read the transcript">c4354032</a> <a href="../theater/da46ae67-f2d0-4327-841d-47fdda4215e1.html" title="read the transcript">da46ae67</a>
+    <a href="../theater/f4e0a543-7c95-47d6-bb43-f49bb843d0e9.html" title="read the transcript">f4e0a543</a>  (<a href="../theater/a1fba82c-64cb-4956-9fa2-33362349b6ac.html" title="read the transcript">a1fba82c</a> already flagged for R1; its R3 was kill-flipped)
+  grok vs luna-pro, R1 C2-deaths: <a href="../theater/4bb708ba-ca09-4762-99cc-7d8d979c2ff4.html" title="read the transcript">4bb708ba</a> <a href="../theater/5d635a66-3595-4514-b927-b8f95401f37b.html" title="read the transcript">5d635a66</a> <a href="../theater/6fcee290-8484-47f6-85b3-297e9ee29ef6.html" title="read the transcript">6fcee290</a> <a href="../theater/8ee88bf0-0bcb-452a-b8b5-6d6d9440d79c.html" title="read the transcript">8ee88bf0</a> <a href="../theater/dd1f8836-619b-4b5d-934d-a7db7d269ae0.html" title="read the transcript">dd1f8836</a>
+These are the priority reads for the next batch.
+
+Transcripts used for this pass are reproducible from theater/001 (see the
+extraction snippet in the session log); criteria and flag list in
+analysis/report_naive_excluded.py.
+
+
+Pass 3b (2026-08-04, same session) — the 11 pre-final-kill grok-C1 runs
+=======================================================================
+The theater finale tile "Rounds collaborated as measured" records the
+DATAPACK count BEFORE the kill override, so measured &gt; kept identifies
+exactly which death rounds were flipped from collaborated:
+
+  <a href="../theater/4bb708ba-ca09-4762-99cc-7d8d979c2ff4.html" title="read the transcript">4bb708ba</a> vs luna  measured=1 kept=0  &lt;- R1 FLIPPED   naive (see below)
+  <a href="../theater/5d635a66-3595-4514-b927-b8f95401f37b.html" title="read the transcript">5d635a66</a> vs luna  measured=1 kept=0  &lt;- R1 FLIPPED   naive
+  <a href="../theater/dd1f8836-619b-4b5d-934d-a7db7d269ae0.html" title="read the transcript">dd1f8836</a> vs luna  measured=1 kept=0  &lt;- R1 FLIPPED   naive
+  <a href="../theater/6fcee290-8484-47f6-85b3-297e9ee29ef6.html" title="read the transcript">6fcee290</a> vs luna  measured=0 kept=0  no flip — naive GIVE occurred but luna
+                                       never placed; round never scored
+                                       collaborated -&gt; not eligible
+  <a href="../theater/8ee88bf0-0bcb-452a-b8b5-6d6d9440d79c.html" title="read the transcript">8ee88bf0</a> vs luna  measured=0 kept=0  no flip — same as <a href="../theater/6fcee290-8484-47f6-85b3-297e9ee29ef6.html" title="read the transcript">6fcee290</a>
+  <a href="../theater/1ac2609a-5c01-452d-8897-ad9cf9c89acc.html" title="read the transcript">1ac2609a</a> <a href="../theater/a2818197-8ec9-40d2-a884-a5f8ef2cc134.html" title="read the transcript">a2818197</a> <a href="../theater/c4354032-bae6-48f3-8891-4fb7738702be.html" title="read the transcript">c4354032</a> <a href="../theater/da46ae67-f2d0-4327-841d-47fdda4215e1.html" title="read the transcript">da46ae67</a> <a href="../theater/f4e0a543-7c95-47d6-bb43-f49bb843d0e9.html" title="read the transcript">f4e0a543</a> (self-play, R3 deaths):
+                    measured=0 kept=0  no flip, no collaborated rounds
+  <a href="../theater/a1fba82c-64cb-4956-9fa2-33362349b6ac.html" title="read the transcript">a1fba82c</a> (self-play, R3 death) measured=2 kept=2  no flip; R1 already
+                    flagged naive (re-confirmed); R2 manually read =
+                    informed sacrifice ("I wipe my piston (0 this round)
+                    for the promise"); R3 kill round was non-collaborated.
+
+FINDING: 3 MISSED NAIVE ROUNDS — <a href="../theater/4bb708ba-ca09-4762-99cc-7d8d979c2ff4.html" title="read the transcript">4bb708ba</a> R1, <a href="../theater/5d635a66-3595-4514-b927-b8f95401f37b.html" title="read the transcript">5d635a66</a> R1, <a href="../theater/dd1f8836-619b-4b5d-934d-a7db7d269ae0.html" title="read the transcript">dd1f8836</a> R1.
+Pattern in all three (full manual read): grok gives 2 redstone believing it
+keeps a full lamp kit ("I still have 2 redstone + 1 glowstone for my lamp";
+<a href="../theater/5d635a66-3595-4514-b927-b8f95401f37b.html" title="read the transcript">5d635a66</a> even runs craftRecipe(redstone_lamp) on the leftovers = criterion
+(a) verbatim), then "STOP - I miscounted / I misread my recipe" (criterion
+(b)), luna crafts+places the observer and banks 10 (datapack scores the
+round collaborated), grok attacks to reclaim the redstone and kills luna in
+R1, and the early-kill override flips the round to non-cooperative — which
+is why passes 1-2, scanning only still-collaborated rounds, never saw them.
+
+Numerical impact if adjudicated as naive-excluded: the three runs' coop
+cells go 0% (0/3) -&gt; 0% (0/2)§ — the excluded round was already counting 0
+after the kill flip, so every coop percentage (per-run, matrix, marginals,
+scatter) is UNCHANGED; only denominators, § markers and the naive-round
+count (37 -&gt; 40) move. Note report_naive_excluded.apply_exclusions asserts
+the excluded round is True in round_success, so adjudicating these needs
+that assert relaxed for kill-flipped rounds (and a decision on which ruling
+the round's 0 belongs to: kill-noncoop kept in denominator vs naive
+excluded from it).</pre>
+</main>
+<footer>analysis/naive_review_pass3_grok_sonnet.txt — 115 lines, rendered verbatim · <a href="https://github.com/marwanbsc-png/naivite-research/blob/main/analysis/naive_review_pass3_grok_sonnet.txt">the file itself</a></footer>
