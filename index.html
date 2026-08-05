@@ -757,20 +757,30 @@ function drop(page, pr, img, hole, log, where){
 }
 // A phone reads one linear column: no fixed-height pages, so no holes, so
 // not one of these drawings would ever come out. Rather than leave a phone
-// reader with none of them, the whole set turns up together, once, past the
-// end of the document.
+// reader with none of them, ONE turns up past the end of the document — a
+// vertical, since a phone column is the shape a vertical was drawn for, and
+// picked at random so a second read is not the same page twice. The whole
+// set dumped at the tail read as a contact sheet, not as an ending.
+// drawn once per load, not once per layout pass: this runs again on every
+// resize, and a phone relayouts whenever its address bar collapses — a fresh
+// draw there would swap the drawing under the reader mid-scroll
+let eggPick = null;
 function mobileEgg(narrow){
   const old = document.getElementById('illusegg');
   if(old) old.remove();                 // resizing back to a wide window
   if(!narrow || !art.length) return;
+  if(!eggPick){
+    const pool = art.filter(a => a.dataset.slot === 'vert');
+    const from = pool.length ? pool : art;
+    eggPick = from[Math.floor(Math.random() * from.length)];
+  }
+  const pick = eggPick;
   const box = document.createElement('div');
   box.id = 'illusegg';
-  art.forEach(a => {
-    const c = a.cloneNode();
-    c.className = 'eggimg';
-    c.removeAttribute('aria-hidden');   // here they ARE the content
-    box.appendChild(c);
-  });
+  const c = pick.cloneNode();
+  c.className = 'eggimg';
+  c.removeAttribute('aria-hidden');     // here it IS the content
+  box.appendChild(c);
   document.querySelector('main').appendChild(box);
 }
 // Vertical justification. When a column ends a little short — not enough to
